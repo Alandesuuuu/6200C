@@ -23,13 +23,12 @@ JL-Codex-CrossAudit-Portable/
 │   └── 00 JL Insurance - Company Background.pdf
 ├── AGENTS.md
 ├── run_bridge.cmd
-├── AUDIT_RUN.txt
 ├── README.md
 ├── audit_logs/             # 仅最近一次调试记录（默认启用）
 └── reports/                # PDF 导出时生成
 ```
 
-`AUDIT_RUN.txt` 也可单独保存于项目外，只需能复制内容。保留 `.agents/` 隐藏目录和完整 `runtime/`。
+Keep the supplied `AUDIT_RUN.txt` where you can attach it in Codex. It may be stored outside the project folder. Keep the hidden `.agents/` directory and the full `runtime/` directory in the project.
 
 | 文件或目录 | 职责 |
 |---|---|
@@ -41,17 +40,17 @@ JL-Codex-CrossAudit-Portable/
 | `background/` | 老师提供的固定背景 PDF；不存放练习案例 |
 | `tools/consult_models.py` | 双模型并行通信、容量控制、引用校验、本地调试日志 |
 | `run_bridge.cmd`、`runtime/` | 便携式 Windows Python 启动入口及运行环境 |
-| `AUDIT_RUN.txt` | 唯一启动提示词及本次任务授权 |
+| `AUDIT_RUN.txt` | Uploadable audit launcher and run profile |
 | `audit_logs/`、`reports/` | 本地调试与报告产物；不是案例知识库 |
 
-## 3. 使用方法
+## 3. Start an audit
 
-1. 解压完整项目到 Windows x64 电脑上有读写权限的位置，无需额外安装系统 Python、创建 `.venv` 或修改 PATH。
-2. 打开 Codex App，选择 Local 模式，将工作目录设置为项目根目录（直接包含 `AGENTS.md` 和 `run_bridge.cmd`）。建议使用 Ask for approval 权限等级。
-3. 新建对话，上传本次所有案例文件，或上传包含案例文件的 ZIP。无需提前分类或指定文件数量。实际格式支持取决于 Codex 可用的读取工具。
-4. 将 `AUDIT_RUN.txt` 全部内容复制到输入框并发送。无需再上传长 Prompt 或另用短启动 Prompt。正式现场评估需明确说明是 official live assessment，否则按练习标记。
-5. 按实际需要审查并批准沙箱请求，不使用 Full Access 绕过限制。真实机密、个人数据或披露状态不明确的材料需要单独授权；未获本地保留授权时关闭日志。
-6. 查看完整对话报告及 `reports/` 中实际生成的 PDF；在 Execution Verification 检查两个外部审查员的实际完成状态。
+1. Extract the complete project to a writable folder on Windows x64. Use the bundled Python runtime.
+2. In the Codex app, select Local mode and open the folder that directly contains `AGENTS.md` and `run_bridge.cmd`. Use Ask for approval for any actions that require sandbox approval.
+3. In a new chat, attach `AUDIT_RUN.txt` directly, leave the message body empty, and send. If you share the case evidence or a ZIP of the case evidence in the same message, Codex starts the audit once it loads the launcher. Otherwise, Codex confirms it loaded the launcher and waits for the case files in the same chat. If Codex cannot read the launcher, attach a readable copy.
+4. The audit defaults to practice. For an official live assessment, first send the launcher by itself, then identify the run as an official live assessment when you provide the case evidence.
+5. Provide any outstanding authorization for external disclosure and replacement of previous generated logs before the bridge runs. Enable trace only if local retention is authorized.
+6. Review the full report in the chat and the generated PDF under `reports/`. PDF filenames follow the naming rule in `AGENTS.md`, for example `AI-AUDIT-REPORT_2026-11-30_14-30-05.pdf`. Check the Execution Verification section for the status of each external reviewer.
 
 ## 4. 审计执行机制
 
@@ -114,11 +113,7 @@ TRACE_ENABLED = True   # 默认开启，仅保留最近一次
 
 单次关闭可在原有 Bridge 调用后附加 `--no-trace`。关闭不影响双模型并行审查。`--check-config` 和 `--help` 不属于审计运行，不清理日志；正式审计命令即使输入文件不存在、JSON 无法解析或数据包不合规，也会先清除旧日志。若目录权限或安全检查阻止清理，则停止运行并报告错误。临时提取及传输文件仍须按 Workflow 清理。
 
-如仍使用此前未更新日志规则的启动 Prompt，在末尾追加：
-
-> For this audit, I authorize local debug logging to audit_logs/latest/ only, including automatic replacement of previous generated logs. The harness must never read, search, parse, reuse or transmit logs; only human evaluators may inspect them. Use current bridge stdout or temporary transport output for adjudication. Disable logging for material not authorized for local retention.
-
-该授权不覆盖沙箱审批或其他安全限制。
+Authorize replacement of the previous generated logs before the bridge runs, including runs with trace disabled. Enable trace only when the user has authorized local retention of the case material. Sandbox approvals still apply.
 
 ## 6. Evaluation 组维护
 
