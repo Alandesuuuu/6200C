@@ -1,4 +1,0 @@
-
-@echo off
-cd /d "%~dp0"
-"%~dp0runtime\python.exe" "%~dp0tools\consult_models.py" %*
