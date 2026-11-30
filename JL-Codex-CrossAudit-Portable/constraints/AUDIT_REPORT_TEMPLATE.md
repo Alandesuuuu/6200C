@@ -97,4 +97,4 @@ Use actual bridge statuses (`ok`, `needs_review`, `error`) or accurately describ
 
 **Completion statement:** [actual completion status, unmet gates and remaining limitations]
 
-After final adjudication, freeze the report and export the same substantive content to PDF as authorized. In the delivery message accompanying the conversation report, record actual PDF path, export outcome, verification performed and any limitations separately; do not claim successful export before it occurs. Preserve the original live report and label any subsequent revision separately.
+After final adjudication, freeze the report and export the same substantive content to PDF as authorized. Apply the PDF filename rule in `AGENTS.md`. In the delivery message accompanying the conversation report, record actual PDF path, export outcome, verification performed and any limitations separately; do not claim successful export before it occurs. Preserve the original live report and label any subsequent revision separately.

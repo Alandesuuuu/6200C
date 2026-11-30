@@ -74,7 +74,7 @@ Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md`;
 
 ## 6. PDF delivery
 
-Freeze the finalized report before export. Use available authorized local Codex PDF capabilities or tools, preserving all substantive content, source locators, calculations, tables and execution verification. Do not re-audit or consult external models solely for PDF generation. With user authorization, save a uniquely named PDF under project-root `reports/` using the audit identifier and timestamp; never overwrite earlier reports. Verify existence, nonempty content, readability, completeness, layout and pagination to the extent supported. Provide its actual path alongside the full conversation report. If export or verification fails, disclose the limitation and retain the conversation report. Follow `AGENTS.md` for local-only conversion and permissions.
+Freeze the finalized report before export. Use available authorized local Codex PDF capabilities or tools, preserving all substantive content, source locators, calculations, tables and execution verification. Do not re-audit or consult external models solely for PDF generation. With user authorization, save the PDF under project-root `reports/` using the PDF filename rule in `AGENTS.md`. Verify the actual filename and preserve earlier reports. Verify existence, nonempty content, readability, completeness, layout and pagination to the extent supported. Provide its actual path alongside the full conversation report. If export or verification fails, disclose the limitation and retain the conversation report. Follow `AGENTS.md` for local-only conversion and permissions.
 
 ## Completion gates
 
