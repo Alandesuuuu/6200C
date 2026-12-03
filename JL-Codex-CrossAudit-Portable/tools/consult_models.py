@@ -219,12 +219,15 @@ Produce ONLY a JSON object with keys 'findings' (array) and 'limitations' (array
 Each finding must have: title, classification (observed_deficiency/potential_risk/evidence_gap/positive_control),
 risk_level (critical/high/medium/low/not_rated), why_it_matters, evidence (array of {source_id, quote}),
 missing_evidence (array of strings), recommendation (string); may add counterevidence and assumptions.
-Quote EXACT text from provided sources. For each proposed risk explain its triggering mechanism.
+Copy each evidence.quote exactly as one contiguous excerpt from the source packet.
+Cite non-adjacent rows or passages as separate evidence entries.
+Show calculations and cross-row comparisons in why_it_matters.
+For each proposed risk, explain its triggering mechanism.
 Avoid padding; only material issues. JSON only, no markdown. No external tools or browsing."""
 
 ROLE_SPECIFIC = {
-    "qwen": "Review independently for broad but RELEVANT risk discovery, potential omissions, customers/claims impact and overlooked positive controls. Do not assume any other auditor's conclusions.",
-    "deepseek": "Review independently with a skeptical audit lens: examine alternative explanations, controls, false positives, excessive assurance, and serious risks that could be missed. Do not assume any other auditor's conclusions.",
+    "qwen": "Review independently for broad but RELEVANT risk discovery, potential omissions, customers/claims impact and overlooked positive controls. Do not assume any other auditor's conclusions. When recommending a control, test whether it would catch the observed or plausible failure at the level where the business decision is made. Use the supplied records for that check where feasible. Describe the impact in the units the evidence supports.",
+    "deepseek": "Review independently with a skeptical audit lens: examine alternative explanations, controls, false positives, excessive assurance, and serious risks that could be missed. Do not assume any other auditor's conclusions. Before listing evidence as missing, check all supplied sources for it. If part of the evidence is present, state what it establishes and identify the specific record still needed to resolve the uncertainty. When output has been copied or summarised, distinguish the recorded result from what can be attributed to the original system.",
 }
 
 
