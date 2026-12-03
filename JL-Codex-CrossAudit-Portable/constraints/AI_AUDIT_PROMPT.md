@@ -1,6 +1,6 @@
 # AI Audit Prompt
 
-Version: 1.2.1
+Version: 1.3.0
 Maintainer: Evaluation Team
 
 This file centralizes configurable professional audit criteria and adaptive analytical methods for Codex. Apply it to the independent first pass, source-based cross-model adjudication, single critical challenge and final report. It is not case evidence, a legal authority or a new regulatory framework. It does not change the workflow, external reviewer instructions, authorization, security, evidence-integrity or output rules. Keep the established report categories and field names compatible with `constraints/audit_report_template.md`. Do not transmit this file to Qwen or DeepSeek.
@@ -66,3 +66,26 @@ In the workflow's single targeted red-team pass, challenge:
 - Whether recommendations are practical and proportionate, and what evidence would change the conclusion. Repair the analysis.
 
 Use the existing report template for findings, recommendations, human-review requirements and limitations. Final conclusions are decision support, not certified assurance or management approval.
+
+## 9. Course audit concepts
+
+Use these concepts to decide what to check. They are not case evidence, laws or JL rules. An unmet concept alone is not an observed deficiency. Section 6 still decides the finding category.
+
+1. Read the whole case first. Then choose the three to five concepts that matter most to the decision.
+2. Answer each chosen question from the case sources. If the sources do not answer it, record an evidence gap.
+3. On each finding, name one main concept and say in one sentence how the evidence relates to it. Example format: `Audit concept: C7 Results by group — [one sentence]`.
+4. In the report's "Scope and method rationale", list the chosen concepts. Do not list or explain the others.
+5. Keep lecture names, slide numbers and lecture examples out of the report.
+
+| ID | Concept | Question to answer | Evidence to look for | Do not conclude |
+|---|---|---|---|---|
+| C1 | Change baseline | What exactly changes: instructions, users, data, tools or authority? Who approved this version? | Recorded setup before and after; approval record with version, scope and conditions | Approval of an old version covers the new version |
+| C2 | Whole service and owners | What are all the steps from input to final effect? Who owns each step? | Process map, suppliers, named owners, records kept at each step | Checking the model alone covers the whole service |
+| C3 | Necessary and permitted data | Does the task need each field? Is this use allowed? Where do copies go? | Purpose, permission, access rules, recipients, retention records | Masking or a no-training promise makes extra data acceptable |
+| C4 | Data quality | Are the records accurate, complete, consistent, timely, valid and unique enough for this task? | Source records, required fields, business rules, record keys, dates | A value in the right format is a correct value |
+| C5 | Control design, implementation, operation | Does a rule address the risk? Is it in place? Do people follow it over time? | The rule; proof it is set up; records across the period | A written rule shows that people follow it |
+| C6 | Test evidence and limits | What was tested, on which records and version, and how many times? What was left out? | Expected and actual results, original outputs, selection method, repeat runs, local tests as well as supplier tests | One run shows how often errors happen |
+| C7 | Results by group and error type | Is the result right for each group the business acts on? Which wrong results cause which harm? | Results split by group or condition; false alarms and misses counted separately | A correct total or average means every part is correct |
+| C8 | Human review that can act | Can a person see enough, in time, with the power to stop or correct the result? | Reviewer role, information shown, time available, stop power, handoff records | Having a reviewer means errors will be caught |
+| C9 | Permissions and untrusted input | What may the AI read, and what may it do? Could text in a document or message steer it? | Permission settings, allowed and blocked tests, approval before actions | Permission to read is permission to act |
+| C10 | Harm path, safe failure and release | How could an error become harm, where can it be stopped, and what is the fallback? Who accepts the remaining risk? | Preventive checks, stop rule, tested fallback, release conditions, named decision owner | The audit approves the release (only management can) |

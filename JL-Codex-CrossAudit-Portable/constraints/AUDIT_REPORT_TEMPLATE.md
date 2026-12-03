@@ -39,6 +39,7 @@ Repeat this card only for **material** issues:
 
 ### F-01 — [descriptive title]
 - **Category:** observed control deficiency / potential risk / evidence gap / positive control
+- **Audit concept:** [one ID and name from `constraints/AI_AUDIT_PROMPT.md` section 9, and one sentence on how the evidence relates]
 - **Risk priority:** critical / high / medium / low / not rated, with rationale
 - **Established facts:** [source IDs + short verbatim quotations or precise data locators; include each materially relevant document]
 - **Cross-document support and verification:** [relationship among sources, relevant V-IDs and results, or not applicable with reason]
