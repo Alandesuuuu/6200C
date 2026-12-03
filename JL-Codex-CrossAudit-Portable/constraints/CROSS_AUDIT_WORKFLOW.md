@@ -72,6 +72,8 @@ Compare all available independent assessments, including unique findings, omissi
 
 Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md`; repair supported deficiencies without unbounded review loops. Use `constraints/audit_report_template.md` to deliver the complete report in the current conversation. Include actual source coverage, analytical procedures and results, prioritized findings, material gaps, reconciliation, human-review actions, limitations and execution verification. Record the actual loaded audit prompt version and provider statuses. Use practice/live labels according to `AGENTS.md`; preserve the first completed live report as original and label revisions separately.
 
+When drafting the final report, preserve the template’s nine section headings in order and use the exact column headers, order, and count for every standard table. Add rows as needed. Use “Not available” or “Not applicable” in the relevant cell when appropriate. Put case-specific calculations in separate supporting tables.
+
 ## 6. PDF delivery
 
 Freeze the finalized report before export. Use available authorized local Codex PDF capabilities or tools, preserving all substantive content, source locators, calculations, tables and execution verification. Do not re-audit or consult external models solely for PDF generation. With user authorization, save the PDF under project-root `reports/` using the PDF filename rule in `AGENTS.md`. Verify the actual filename and preserve earlier reports. Verify existence, nonempty content, readability, completeness, layout and pagination to the extent supported. Provide its actual path alongside the full conversation report. If export or verification fails, disclose the limitation and retain the conversation report. Follow `AGENTS.md` for local-only conversion and permissions.
@@ -84,6 +86,7 @@ Freeze the finalized report before export. Use available authorized local Codex 
 - Material model agreements, disagreements and unique findings adjudicated against primary sources, with objective verification where applicable and feasible. No unsupported claim of verification or consensus.
 - Professional criteria applied; single critical challenge completed; actual prompt version recorded.
 - Complete conversation report delivered with evidence, limitations, human-review actions and execution status. PDF export attempted when authorized; actual delivery and verification status reported separately.
+- Before export, compare the final Markdown report’s headings and table headers with the template. Correct any missing, renamed, merged, or reordered columns. Export that same report to PDF. Fit wide tables by adjusting column widths, wrapping text, or continuing them onto another page with repeated headers.
 
 ## Evaluation
 
