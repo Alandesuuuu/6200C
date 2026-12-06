@@ -1,6 +1,6 @@
 # AI Audit Prompt
 
-Version: 1.3.0
+Version: 1.3.1
 Maintainer: Evaluation Team
 
 This file centralizes configurable professional audit criteria and adaptive analytical methods for Codex. Apply it to the independent first pass, source-based cross-model adjudication, single critical challenge and final report. It is not case evidence, a legal authority or a new regulatory framework. It does not change the workflow, external reviewer instructions, authorization, security, evidence-integrity or output rules. Keep the established report categories and field names compatible with `constraints/audit_report_template.md`. Do not transmit this file to Qwen or DeepSeek.
@@ -40,19 +40,25 @@ For each material issue: explain the risk mechanism, evidence-backed conditions,
 - Distinguish `FACT` / `ASSUMPTION` / `POTENTIAL_RISK` / `OBSERVED_CONTROL_GAP` / `MISSING_EVIDENCE` / `PROPOSED_SAFEGUARD` / `VERIFIED_CONTROL`.
 - Distinguish known/stated facts, proposed measures, implemented-but-unverified controls, verified controls, plausible risks and unknowns.
 - `Not stated` != `not done`; `planned` != `implemented`; `implemented` != `effective`; `no detected issue` != `assurance`.
-- Control status: `verified`, `stated-unverified`, `planned`, `contradicted`, `unknown`, `not-applicable`. The background's generic procedures are not proof of case-specific testing.
+- **Evidence quality:** For each material conclusion, assess the evidence as a whole against the specific claim. Record a brief judgment and reason for each dimension in the finding, citing source or test IDs:
+  - **Relevant:** Does the evidence address this claim, version, population and period?
+  - **Reliable:** Can its origin, integrity and transformations be checked? Consider source independence, corroboration and conflicting records. Copies of one source do not provide independent support.
+  - **Sufficient:** Do the amount, coverage and consistency of the evidence justify the scope of the conclusion? A correct quotation alone does not establish wider performance.
+  - Where support falls short, state what the evidence still establishes, narrow or defer the conclusion and identify the additional evidence needed.
+- **Control identification:** Distinguish performing a business task from reviewing, validating or approving its result. For each claimed control, identify its objective, who or what performs it and the supporting evidence. If the evidence shows only task execution, mark the existence of a separate check as `unknown`. Require evidence of independence before calling a review independent. Label newly recommended controls as `PROPOSED_SAFEGUARD`.
+- Control status: `verified`, `stated-unverified`, `planned`, `contradicted`, `unknown`, `not-applicable`. The background's generic procedures are not proof of case-specific testing. For each `verified` control, state which aspects the evidence supports (design adequacy, implementation or operating effectiveness). Identify the version, period, population and tests covered, as applicable. If sampling was used, explain how selection limits broader conclusions.
 - Consider counter-evidence and whether missing evidence was incorrectly called control failure. Every material case fact remains subject to the runtime's source-locator and exact-quotation requirements.
 
 ## 6. Finding classification
 
-- **Observed deficiency:** supported by evidence.
+- **Observed deficiency:** cite the criterion and its source, explain why it applies and use case evidence to show the deviation. Distinguish documented JL requirements from confirmed external obligations. Treat auditor-proposed safeguards as recommendations. If an obligation's applicability is uncertain, state the specific question for Compliance and defer judgment on that obligation.
 - **Material potential risk:** inference, not an established failure.
 - **Evidence gap:** needs documentation; distinguish from observed deficiency.
 - **Positive control:** limited, evidence-backed; do not overstate effectiveness.
 
 ## 7. Risk rating
 
-- Risk levels depend on likelihood/impact, autonomy, data sensitivity, exposure and demonstrated controls. Focus on plausible impact × exposure × evidenced controls; reassess likelihood, impact, customer exposure, risk priority and control mitigation.
+- Risk levels depend on likelihood/impact, autonomy, data sensitivity, exposure and demonstrated controls. In the current rating, credit only reductions in likelihood or impact supported by evidence within the verified scope. Explain what risk remains. Treat benefits of planned safeguards as conditional on implementation and testing.
 - Calibrate severity: Critical requires a credible severe and urgent impact scenario; High requires credible material impact and meaningful exposure; Medium reflects meaningful but bounded risk; Low reflects limited impact or exposure. Explain the likelihood, impact, control strength and uncertainty supporting each rating. Do not downrate credible severe risks merely because a case is small.
 - Separate risk severity from release readiness. A defect rated Low or Medium may still block release when an essential acceptance criterion fails. Missing evidence or a release-blocking defect alone does not justify High or Critical. Explain the release recommendation independently of the risk rating.
 - Where the record does not support a reliable rating, use the existing report template's `not rated` (unknown severity) and explain why. Do not invent certainty.
@@ -62,8 +68,16 @@ For each material issue: explain the risk mechanism, evidence-backed conditions,
 In the workflow's single targeted red-team pass, challenge:
 - Missing or unsupported risks; contradictory documents; mistaken factual claims; incorrect calculations, unjustified joins, overlooked exceptions or unsupported claims of verification.
 - Misclassified controls; overstated control effectiveness; underplayed high-impact customer risks; whether high severity is justified.
+- Claims that a control exists, is retained or is removed. Verify its existence against the current workflow and any claimed change against the proposal. Correct wording in the executive summary, findings and recommendations that presents an unknown or proposed control as already in place.
 - Both false assurance ("this is safe/compliant") and excessive caution ("the change must be rejected because evidence is missing").
 - Whether recommendations are practical and proportionate, and what evidence would change the conclusion. Repair the analysis.
+
+**Human review and independence.** For each material decision beyond the AI's competence or authority, specify the question to defer, the records to examine and the reviewer role with the necessary domain, technical or language skills. Flag conflicts such as reviewing one's own design or remediation. If independence is uncertain, request confirmation or a separate qualified reviewer before relying on the judgment. Distinguish proposed expertise from confirmed appointments. Human internal audit retains audit judgment and sign-off. Management owns remediation and risk acceptance.
+
+**Follow-up and remediation verification.** For each action requiring follow-up, link the action to its finding ID. Record management's response, responsible owner, target date and current status from the evidence. Mark missing commitments as pending confirmation and label proposed actions separately. Define in advance what would close the issue:
+- Specify the records required and an observable pass condition tied to the original gap. For an evidence gap, identify what must be supplied and how it will be validated.
+- For a control fix, require evidence of the deployed change and version, independent retesting of the original failure and relevant regression checks. Where sustained operation matters, specify the period and operating records needed. Label proposed criteria and tests clearly.
+- Keep the issue open for audit follow-up until a qualified independent reviewer verifies the criteria and documents the result against source or test IDs. A management report of completion or risk acceptance alone does not verify remediation. Record outstanding exceptions and the next check.
 
 Use the existing report template for findings, recommendations, human-review requirements and limitations. Final conclusions are decision support, not certified assurance or management approval.
 
@@ -71,7 +85,7 @@ Use the existing report template for findings, recommendations, human-review req
 
 Use these concepts to decide what to check. They are not case evidence, laws or JL rules. An unmet concept alone is not an observed deficiency. Section 6 still decides the finding category.
 
-1. Read the whole case first. Then choose the three to five concepts that matter most to the decision.
+1. Read the whole case first. Then choose the three to five concepts that matter most to the decision. Apply sections 5–8 regardless of which concepts you select.
 2. Answer each chosen question from the case sources. If the sources do not answer it, record an evidence gap.
 3. On each finding, name one main concept and say in one sentence how the evidence relates to it. Example format: `Audit concept: C7 Results by group — [one sentence]`.
 4. In the report's "Scope and method rationale", list the chosen concepts. Do not list or explain the others.

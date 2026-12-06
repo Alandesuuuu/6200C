@@ -43,11 +43,13 @@ Repeat this card only for **material** issues:
 - **Risk priority:** critical / high / medium / low / not rated, with rationale
 - **Established facts:** [source IDs + short verbatim quotations or precise data locators; include each materially relevant document]
 - **Cross-document support and verification:** [relationship among sources, relevant V-IDs and results, or not applicable with reason]
+- **Evidence quality:** [Relevant — fit to claim and scope. Reliable — provenance and corroboration. Sufficient — coverage and limits. Give a brief judgment and reason for each with source or V-IDs. State how any weakness limits the conclusion.]
 - **Risk mechanism / consequence:** [clearly labeled inference; distinguish observed outcomes from potential consequences]
 - **Current or proposed controls:** [verified / stated-unverified / planned / unknown / contradicted / not-applicable; state verification scope]
 - **What remains unknown / counter-evidence:** [if applicable]
-- **Practical recommendation:** [owner, control action and proportionate test]
-- **Human review requirement:** [person/role and what must be decided]
+- **Practical recommendation:** [owner, action and proportionate test. Separate proposals from management's documented response, target date and status. Mark unconfirmed commitments as pending.]
+- **Follow-up and closure:** [if action is needed, specify required records, independent verifier, retest or validation method and observable pass criteria. Give actual verification results with source or V-IDs if available, otherwise state what remains open and the next check.]
+- **Human review requirement:** [decision and records to review, required role and expertise, any independence concerns and how to resolve them. Flag decisions deferred to a specialist.]
 
 ## 5. Material information gaps (not automatic findings)
 | Information needed | Why it matters | Suggested verification | Priority |
@@ -68,8 +70,8 @@ Record actual independent views, distinguishing not identified, disagreement and
 ## 7. Limitations and human review
 - This is a decision-support assessment of supplied materials, not an independent inspection of source systems, a legal opinion or a compliance certification.
 - [Specific case limitations, material unknowns, inaccessible evidence, verification constraints and unequal reviewer coverage]
-- **Human reviewer:** [internal audit / compliance / business owner / IT, as appropriate]
-- **Required human actions:** [confirm evidence, approve design/test, review impact, sign off]
+- **Human reviewer:** [summarize specialist needs by finding ID, including any competence or independence checks still pending. Distinguish proposed roles from confirmed reviewers.]
+- **Required human actions:** [identify unresolved decisions, who must verify closure, who signs off for internal audit and who accepts residual risk for management]
 
 ## 8. Source manifest
 | ID | Original filename / source label | Inferred role(s) | Version/date and page/section or sheet/cell/row coverage | Read status / limitations | External packet inclusion |
