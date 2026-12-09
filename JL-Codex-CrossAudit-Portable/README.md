@@ -15,6 +15,26 @@
 | V2.3 | 2026-12-06 | 证据质量、控制识别、跟进与关闭、人工复核要求 | 提示词 1.3.1，流程 1.2.0，桥接 1.2.1 |
 | V2.4 | 2026-12-09 | 报告拆成审计报告和交叉审计复核记录两份；统一版本号；桥接增加取值校验和一次重试；API key 路径可用环境变量设置；新增报告格式检查脚本 | — |
 
+### V2.4 修改说明（相对 V2.3）
+
+**报告拆分（凯珩）：** 一份报告拆成《审计报告》和《交叉审计复核记录》，各自导出 PDF，文件名共用同一个时间戳。改动了 `AUDIT_RUN.txt`、`AGENTS.md`、`SKILL.md`、`CROSS_AUDIT_WORKFLOW.md`、`AUDIT_REPORT_TEMPLATE.md`、`README.md`，新增 `CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md`。
+
+**版本统一与优化：**
+
+| 文件 | 改了什么 |
+|---|---|
+| `AGENTS.md` | 加版本号 V2.4；附上 `AUDIT_RUN.txt` 时可加一句启动指令；临时文件一律放系统临时文件夹 |
+| `README.md` | 版本号 V2.4；本节版本说明；启动时要加一句话；附可直接粘贴的授权；没有 D 盘时如何设置 key；故障处理新增两项 |
+| `constraints/AI_AUDIT_PROMPT.md` | 版本号 1.3.1 → V2.4；修正最后一处小写模板文件名，并列出两个模板 |
+| `constraints/CROSS_AUDIT_WORKFLOW.md` | 版本号 1.2.0 → V2.4；说明桥接重试要在复核记录中写明；出 PDF 前运行格式检查 |
+| `tools/consult_models.py` | 版本号 V2.4；分类、评级取值不对或发现没附证据时报警告；429、5xx、断线时 5 秒后重试一次，超时不重试；key 路径可用环境变量 `JL_QWEN_API_KEY_FILE`、`JL_DEEPSEEK_API_KEY_FILE` 设置 |
+| `tools/check_report_format.py`（新增） | 对照模板检查报告的章节标题和表格列 |
+| `.gitignore`（新增，在仓库根目录） | 防止 `audit_logs/`、`reports/`、临时文件和 key 文件被提交 |
+
+没有改动：两个报告模板（凯珩版本）、`SKILL.md`、`AUDIT_RUN.txt`、`run_bridge.cmd`、背景 PDF、`runtime/`。
+
+**测试：** 离线测试 19 项全部通过（重试、取值校验、key 路径、格式检查）。2026-12-09 用 Codex（gpt-6-luna，推理强度 high，未开加速）跑样例案例一次：结论正确，两份报告编号一致，格式检查通过；日志核对确认两个外部模型收到同一份原文，且没有夹带初审意见或 API key。用时约 36 分钟，因模型设置与组内不同，不代表现场用时。
+
 ## 1. 项目用途
 
 面向虚构保险公司 JL Insurance Limited 的 AI 系统变更审计。Codex 自主识别未知数量、格式和用途的当前案例文件，选择适当的分析工具，完成独立初审；Qwen 与 DeepSeek 对相同的获准原始证据进行独立盲审；Codex 再进行强制三模型交叉比对、证据裁定及报告交付。
