@@ -2,7 +2,7 @@
 
 Version: 1.2.0
 
-This file defines execution order, stage outputs, bridge transport and completion gates. Apply `AGENTS.md` for runtime and security boundaries, `constraints/AI_AUDIT_PROMPT.md` for professional criteria and adaptive methods, and `constraints/audit_report_template.md` for reporting. All paths are project-root relative. Do not create a separate UI, database, agent framework or persistent case directory.
+This file defines execution order, stage outputs, bridge transport and completion gates. Apply `AGENTS.md` for runtime and security boundaries, `constraints/AI_AUDIT_PROMPT.md` for professional criteria and adaptive methods, and `constraints/AUDIT_REPORT_TEMPLATE.md` and `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md` for the two deliverables. All paths are project-root relative. Do not create a separate UI, database, agent framework or persistent case directory.
 
 ## 1. Evidence discovery and intake
 
@@ -68,15 +68,21 @@ Compare all available independent assessments, including unique findings, omissi
 
 **Stage output:** reconciliation matrix, additional verification records and adjudicated findings.
 
-## 5. Critical challenge and final report
+## 5. Critical challenge and final documents
 
-Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md`; repair supported deficiencies without unbounded review loops. Use `constraints/audit_report_template.md` to deliver the complete report in the current conversation. Include actual source coverage, analytical procedures and results, prioritized findings, material gaps, reconciliation, human-review actions, limitations and execution verification. Record the actual loaded audit prompt version and provider statuses. Use practice/live labels according to `AGENTS.md`; preserve the first completed live report as original and label revisions separately.
+Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md` and repair supported deficiencies. Draft both documents from the same final adjudication and deliver each in the current conversation.
 
-When drafting the final report, preserve the template’s nine section headings in order and use the exact column headers, order, and count for every standard table. Add rows as needed. Use “Not available” or “Not applicable” in the relevant cell when appropriate. Put case-specific calculations in separate supporting tables.
+- Use `constraints/AUDIT_REPORT_TEMPLATE.md` for the decision, material findings, evidence coverage, analytical procedures and results, material gaps, limitations and required human actions. Keep decision-relevant calculations and primary-source locators in the report. Summarize the effect of any missing review or unequal coverage on the assessment.
+- Use `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md` for the retained blind Codex assessment, the actual audit prompt version, external packet coverage, execution status for each reviewer, reconciliation, critical challenge and completion checks. Use the current run's evidence inventory, packet and bridge output together with the retained assessment and adjudication. Follow the write-only rule for debug logs.
+- Use the same audit reference, revision, assessment type and cross-audit status in both documents. Use the same source, test and finding IDs for shared items. Give material candidates their own IDs in the review record and link them to final findings where applicable. Preserve the first completed live pair and label subsequent revisions according to `AGENTS.md`.
+
+For each document, follow its template's section order and retain the exact column names and order for standard tables. Add rows as needed. Use “Not available” or “Not applicable” with reasons where appropriate. Put case-specific calculations in supporting tables within the Audit Report when needed.
 
 ## 6. PDF delivery
 
-Freeze the finalized report before export. Use available authorized local Codex PDF capabilities or tools, preserving all substantive content, source locators, calculations, tables and execution verification. Do not re-audit or consult external models solely for PDF generation. With user authorization, save the PDF under project-root `reports/` using the PDF filename rule in `AGENTS.md`. Verify the actual filename and preserve earlier reports. Verify existence, nonempty content, readability, completeness, layout and pagination to the extent supported. Provide its actual path alongside the full conversation report. If export or verification fails, disclose the limitation and retain the conversation report. Follow `AGENTS.md` for local-only conversion and permissions.
+Freeze both finalized documents. With user authorization, use available local capabilities to export each document under project-root `reports/` using the paired filename rule in `AGENTS.md`. Use the frozen texts for export and retries. Do not rerun the audit or consult reviewers for PDF generation. Verify each path, filename, nonempty content, readability, completeness, layout and pagination as supported. Fit wide tables using column widths, wrapping, or continuation pages with repeated headers.
+
+Report each file's actual export and verification outcome independently of the audit's completion status. Provide paths for verified PDFs. If an export or verification fails, provide both frozen texts in the current conversation and preserve any verified PDF. Retry only the affected export from the frozen text when feasible.
 
 ## Completion gates
 
@@ -85,8 +91,8 @@ Freeze the finalized report before export. Use available authorized local Codex 
 - Both Qwen and DeepSeek independently consulted on the same authorized source packet; both usable responses received. If not, `INCOMPLETE CROSS-AUDIT` is mandatory. Disclose any unequal or partial source coverage even when both responses are usable.
 - Material model agreements, disagreements and unique findings adjudicated against primary sources, with objective verification where applicable and feasible. No unsupported claim of verification or consensus.
 - Professional criteria applied; single critical challenge completed; actual prompt version recorded.
-- Complete conversation report delivered with evidence, limitations, human-review actions and execution status. PDF export attempted when authorized; actual delivery and verification status reported separately.
-- Before export, compare the final Markdown report’s headings and table headers with the template. Correct any missing, renamed, merged, or reordered columns. Export that same report to PDF. Fit wide tables by adjusting column widths, wrapping text, or continuing them onto another page with repeated headers.
+- Both finalized conversation documents follow their respective templates. Shared metadata and identifiers agree. The Audit Report contains the decision and material source evidence. The Cross-Audit Review Record documents both review outcomes and the evidence-based rulings.
+- When authorized, export both finalized documents as a paired set. Report actual export and verification for each PDF separately from the cross-audit completion decision.
 
 ## Evaluation
 

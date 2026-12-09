@@ -18,7 +18,8 @@ JL-Codex-CrossAudit-Portable/
 ├── constraints/
 │   ├── AI_AUDIT_PROMPT.md
 │   ├── CROSS_AUDIT_WORKFLOW.md
-│   └── audit_report_template.md
+│   ├── AUDIT_REPORT_TEMPLATE.md
+│   └── CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md
 ├── background/
 │   └── 00 JL Insurance - Company Background.pdf
 ├── AGENTS.md
@@ -36,7 +37,8 @@ Keep the supplied `AUDIT_RUN.txt` where you can attach it in Codex. It may be st
 | `.agents/skills/jl-cross-audit/SKILL.md` | 技能触发、加载与执行编排 |
 | `constraints/AI_AUDIT_PROMPT.md` | 专业审计判断、自主规划、工具选择；Evaluation 组维护 |
 | `constraints/CROSS_AUDIT_WORKFLOW.md` | 执行顺序、数据包协议、质量门槛及失败处理 |
-| `constraints/audit_report_template.md` | 报告结构与执行验证信息 |
+| `constraints/AUDIT_REPORT_TEMPLATE.md` | 审计结论、原始证据、验证结果及人工跟进事项 |
+| `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md` | 独立复核、材料覆盖、证据裁定及执行验证 |
 | `background/` | 老师提供的固定背景 PDF；不存放练习案例 |
 | `tools/consult_models.py` | 双模型并行通信、容量控制、引用校验、本地调试日志 |
 | `run_bridge.cmd`、`runtime/` | 便携式 Windows Python 启动入口及运行环境 |
@@ -50,7 +52,7 @@ Keep the supplied `AUDIT_RUN.txt` where you can attach it in Codex. It may be st
 3. In a new chat, attach `AUDIT_RUN.txt` directly, leave the message body empty, and send. If you share the case evidence or a ZIP of the case evidence in the same message, Codex starts the audit once it loads the launcher. Otherwise, Codex confirms it loaded the launcher and waits for the case files in the same chat. If Codex cannot read the launcher, attach a readable copy.
 4. The audit defaults to practice. For an official live assessment, first send the launcher by itself, then identify the run as an official live assessment when you provide the case evidence.
 5. Provide any outstanding authorization for external disclosure and replacement of previous generated logs before the bridge runs. Enable trace only if local retention is authorized.
-6. Review the full report in the chat and the generated PDF under `reports/`. PDF filenames follow the naming rule in `AGENTS.md`, for example `AI-AUDIT-REPORT_2026-11-30_14-30-05.pdf`. Check the Execution Verification section for the status of each external reviewer.
+6. Review the Audit Report and Cross-Audit Review Record in the chat and their PDFs under `reports/`. The matching files share an export timestamp, for example `AI-AUDIT-REPORT_2026-11-30_14-30-05.pdf` and `AI-CROSS-AUDIT-REVIEW-RECORD_2026-11-30_14-30-05.pdf`. Check the Cross-Audit Review Record for each reviewer's execution status and the rulings on material findings.
 
 ## 4. 审计执行机制
 
@@ -65,7 +67,7 @@ Codex 自主规划、按需工具验证、独立初审
     ↓
 三模型强制交叉比对、原文核验、必要的进一步客观验证
     ↓
-单轮批判性复核 → 完整报告 → 本地 PDF
+单轮批判性复核 → 审计报告与交叉审计复核记录 → 两份本地 PDF
 ```
 
 Agent 自主决定文件用途、审计重点及具体分析方法。对可客观验证的重要数值或逻辑声明，优先使用可复现的计算或比对；不针对示例案例硬编码答案。正常运行仍为两次外部调用；任一审查员缺失或结果不可用时，标记 `INCOMPLETE CROSS-AUDIT`，不得冒充完整交叉审计。材料、权限或工具受限时如实披露。
@@ -97,7 +99,7 @@ audit_logs/latest/
 |---|---|
 | 验证输入完整性 | `source_packet.json`、Source Manifest |
 | 检查独立盲审及双方输入一致性 | 两份 `*_request.json` 的 user message |
-| 检查原始模型输出与最终裁定 | `*_response.json`、`*_result.json`、最终报告 |
+| 检查原始模型输出与最终裁定 | `*_response.json`、`*_result.json`、交叉审计复核记录 |
 | 分析耗时、失败和资源使用 | `execution_summary.json` |
 
 日志只保存消息体和必要元数据，不采集 HTTP Authorization Header；意外回显的当前服务凭据会尝试进行字面脱敏。脱敏不是完整的数据防泄漏机制，日志包含完整案例文本和模型输出，应限制本地访问，禁止上传 GitHub 或共享 ZIP。摘要与哈希用于调试，不是独立防篡改证明。Windows 文件权限依赖本机配置。
@@ -121,7 +123,7 @@ Authorize replacement of the previous generated logs before the bridge runs, inc
 
 日常专业提示词优化集中在 `constraints/AI_AUDIT_PROMPT.md`，保持其版本号及既有报告接口。外部审查员使用 Bridge 内各自独立指令，不接收 Codex 专业提示词或初审结论。
 
-保存基线版本、相同测试输入及获准的最终报告，在新对话中复测并进行回归检查；人工评价风险遗漏、误报、引用准确性、风险评级、跨文档验证及整改建议。人工在下一次运行覆盖前检查当前日志中的证据传输和外部模型实际贡献，不把模型共识视为真值。避免针对老师的某个样本过度优化。通过 GitHub Commit History 记录版本，不需要额外管理平台。
+保存基线版本、相同测试输入及获准的审计报告与交叉审计复核记录，在新对话中复测并进行回归检查；人工评价风险遗漏、误报、引用准确性、风险评级、跨文档验证及整改建议。人工在下一次运行覆盖前检查当前日志中的证据传输和外部模型实际贡献，不把模型共识视为真值。避免针对老师的某个样本过度优化。通过 GitHub Commit History 记录版本，不需要额外管理平台。
 
 ## 7. 故障处理
 
@@ -133,10 +135,10 @@ Authorize replacement of the previous generated logs before the bridge runs, inc
 | 外部审查未完成 | 检查实际状态；人工可检查获授权的当前日志，保留有限范围报告，不伪造结果 |
 | 输出过长或终端截断 | 按 Workflow 使用临时 UTF-8 JSON 文件并分段读取完整结果 |
 | 日志未生成或写入失败 | 检查授权、目录写权限、实际 trace 状态；不得声称日志已保存 |
-| PDF 导出失败 | 保留完整对话报告；可重新导出已定稿内容，无需重新审计 |
+| PDF 导出失败 | 保留对话中的两份定稿及已验证的 PDF。使用原定稿重试失败的导出 |
 
 ## 8. 分享与正式评估
 
-共享项目时保留运行时、Skill、约束及官方背景，排除 `audit_logs/`、`reports/`、凭据、临时文件及练习案例。仅在课程和资料授权允许的范围内共享老师的 PDF。正式评估保留首次完成的报告，后续修订独立标记，不能覆盖原始输出。
+共享项目时保留运行时、Skill、约束及官方背景，排除 `audit_logs/`、`reports/`、凭据、临时文件及练习案例。仅在课程和资料授权允许的范围内共享老师的 PDF。正式评估保留首次完成的两份文档，后续修订另行标记和保存。
 
 本版保留双模型并行机制，双方网络超时参数均为 300 秒（不是整个审计的严格总时限）；扩大输入输出容量不代表服务端一定接受所有规模的输入。实际运行能力取决于 Codex 工具、权限与服务状态。
