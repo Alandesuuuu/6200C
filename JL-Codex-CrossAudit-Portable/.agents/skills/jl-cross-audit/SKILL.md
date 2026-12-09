@@ -29,7 +29,7 @@ Follow the detailed workflow without silently skipping or reordering mandatory s
 4. **Mandatory cross-model adjudication:** compare all available independent assessments, verify material claims against primary evidence and use additional local verification where appropriate. Record material disagreements, supported minority findings and evidence-based rulings using the workflow and professional criteria.
 5. **Critical challenge:** complete the workflow's single targeted review using the professional criteria; repair supported deficiencies in the analysis without unbounded loops.
 6. **Final documents** — draft both documents from the same adjudicated results. Apply each template and verify that audit reference, revision, cross-audit status and shared IDs match.
-7. **PDF delivery** — freeze both documents, export each to its paired filename with available authorized local capabilities and verify each PDF separately. Follow the runtime contract and workflow for delivery under `reports/`.
+7. **PDF delivery** — freeze both documents, export each to its paired filename with the fixed exporter `tools/export_pdf.py` (A4 landscape) and verify each PDF separately. Follow the runtime contract and workflow for delivery under `reports/`.
 
 ## Failure handling
 
