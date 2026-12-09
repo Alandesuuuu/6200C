@@ -13,7 +13,7 @@
 | V2.2 | 2026-12-03 | 固定报告标题和表格列；改进 Qwen、DeepSeek 的复核指令 | 提示词 1.2.1 |
 | V2.2.1 | 2026-12-03 | 加入 10 个课程审计概念 C1–C10 | 提示词 1.3.0 |
 | V2.3 | 2026-12-06 | 证据质量、控制识别、跟进与关闭、人工复核要求 | 提示词 1.3.1，流程 1.2.0，桥接 1.2.1 |
-| V2.4 | 2026-12-09 | 报告拆成审计报告和交叉审计复核记录两份；统一版本号；桥接增加取值校验和一次重试；API key 路径可用环境变量设置；新增报告格式检查脚本和固定 PDF 导出脚本（A4 横版） | — |
+| V2.4 | 2026-12-09 | 报告拆成审计报告和交叉审计复核记录两份；统一版本号；桥接增加取值校验和一次重试；API key 路径可用环境变量设置；新增报告格式检查脚本；PDF 统一为 A4 横版并规定样式 | — |
 
 ### V2.4 修改说明（相对 V2.3）
 
@@ -23,16 +23,16 @@
 
 | 文件 | 改了什么 |
 |---|---|
-| `AGENTS.md` | 加版本号 V2.4；临时文件一律放系统临时文件夹 |
+| `AGENTS.md` | 加版本号 V2.4；临时文件一律放系统临时文件夹；PDF 必须 A4 横版 |
 | `README.md` | 版本号 V2.4；本节版本说明；附可直接粘贴的授权；没有 D 盘时如何设置 key；故障处理新增两项 |
 | `constraints/AI_AUDIT_PROMPT.md` | 版本号 1.3.1 → V2.4；修正最后一处小写模板文件名，并列出两个模板 |
-| `constraints/CROSS_AUDIT_WORKFLOW.md` | 版本号 1.2.0 → V2.4；说明桥接重试要在复核记录中写明；出 PDF 前运行格式检查 |
+| `constraints/CROSS_AUDIT_WORKFLOW.md` | 版本号 1.2.0 → V2.4；说明桥接重试要在复核记录中写明；出 PDF 前运行格式检查；第 6 节规定统一的 PDF 样式（A4 横版、字体、配色、表头、页眉页脚、页码） |
 | `tools/consult_models.py` | 版本号 V2.4；分类、评级取值不对或发现没附证据时报警告；429、5xx、断线时 5 秒后重试一次，超时不重试；key 路径可用环境变量 `JL_QWEN_API_KEY_FILE`、`JL_DEEPSEEK_API_KEY_FILE` 设置 |
 | `tools/check_report_format.py`（新增） | 对照模板检查报告的章节标题和表格列 |
-| `tools/export_pdf.py`（新增） | 固定的 PDF 导出：每份报告都用同样的 A4 横版排版，约 3 秒一份；用 Windows 自带的 Microsoft Edge 生成，不覆盖已有文件 |
+| `.agents/skills/jl-cross-audit/SKILL.md` | PDF 交付一步注明使用统一的 A4 横版样式 |
 | `.gitignore`（新增，在仓库根目录） | 防止 `audit_logs/`、`reports/`、临时文件和 key 文件被提交 |
 
-没有改动：两个报告模板（凯珩版本）、`SKILL.md`、`AUDIT_RUN.txt`、`run_bridge.cmd`、背景 PDF、`runtime/`。
+没有改动：两个报告模板（凯珩版本）、`AUDIT_RUN.txt`、`run_bridge.cmd`、背景 PDF、`runtime/`。
 
 **测试：** 离线测试 19 项全部通过（重试、取值校验、key 路径、格式检查）。2026-12-09 用 Codex（gpt-6-luna，推理强度 high，未开加速）跑样例案例一次：结论正确，两份报告编号一致，格式检查通过；日志核对确认两个外部模型收到同一份原文，且没有夹带初审意见或 API key。用时约 36 分钟，因模型设置与组内不同，不代表现场用时。
 
@@ -77,7 +77,6 @@ Keep the supplied `AUDIT_RUN.txt` where you can attach it in Codex. It may be st
 | `background/` | 老师提供的固定背景 PDF；不存放练习案例 |
 | `tools/consult_models.py` | 双模型并行通信、容量控制、引用与取值校验、一次重试、本地调试日志 |
 | `tools/check_report_format.py` | 对照模板检查报告的章节标题和表格列 |
-| `tools/export_pdf.py` | 把报告导出成统一的 A4 横版 PDF |
 | `run_bridge.cmd`、`runtime/` | 便携式 Windows Python 启动入口及运行环境 |
 | `AUDIT_RUN.txt` | Uploadable audit launcher and run profile |
 | `audit_logs/`、`reports/` | 本地调试与报告产物；不是案例知识库 |
@@ -176,7 +175,7 @@ Authorize replacement of the previous generated logs before the bridge runs, inc
 | 外部审查未完成 | 检查实际状态；人工可检查获授权的当前日志，保留有限范围报告，不伪造结果 |
 | 输出过长或终端截断 | 按 Workflow 使用临时 UTF-8 JSON 文件并分段读取完整结果 |
 | 日志未生成或写入失败 | 检查授权、目录写权限、实际 trace 状态；不得声称日志已保存 |
-| PDF 导出失败 | 保留对话中的两份定稿及已验证的 PDF。使用原定稿重试失败的导出。`tools/export_pdf.py` 需要 Microsoft Edge 或 Google Chrome；都不在默认位置时，用环境变量 `JL_PDF_BROWSER` 指定浏览器路径 |
+| PDF 导出失败 | 保留对话中的两份定稿及已验证的 PDF。使用原定稿重试失败的导出 |
 
 ## 8. 分享与正式评估
 

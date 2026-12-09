@@ -79,11 +79,23 @@ Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md` 
 
 For each document, follow its template's section order and retain the exact column names and order for standard tables. Add rows as needed. Use “Not available” or “Not applicable” with reasons where appropriate. Put case-specific calculations in supporting tables within the Audit Report when needed.
 
-Before export, check each document's headings and standard table headers against its template with the local script: save the document as a temporary UTF-8 Markdown file outside the repository and run `.\runtime\python.exe tools\check_report_format.py <template> <document>`. Correct any reported difference. Keep the checked temporary file for the PDF export below and delete it after both PDFs are verified. If the command is blocked or fails, compare manually, disclose this in the delivery message and continue.
+Before export, check each document's headings and standard table headers against its template with the local script: save the document as a temporary UTF-8 Markdown file outside the repository and run `.\runtime\python.exe tools\check_report_format.py <template> <document>`. Correct any reported difference and delete the temporary file. If the command is blocked or fails, compare manually, disclose this in the delivery message and continue.
 
 ## 6. PDF delivery
 
-Freeze both finalized documents. With user authorization, export each document under project-root `reports/` using the paired filename rule in `AGENTS.md`. Use the fixed exporter on the same temporary Markdown files used for the format check: `.\runtime\python.exe tools\export_pdf.py <document.md> reports\<paired filename>.pdf`. It produces the standard A4 landscape layout, refuses to overwrite an existing file and reports the page count. Do not write a separate converter or restyle the output. Only if the exporter fails, use another local method with an A4 landscape page and disclose this in the delivery message. Use the frozen texts for export and retries. Do not rerun the audit or consult reviewers for PDF generation. Verify each path, filename, nonempty content, readability, completeness, layout and pagination as supported. Fit wide tables using column widths, wrapping, or continuation pages with repeated headers.
+Freeze both finalized documents. With user authorization, use available local capabilities to export each document under project-root `reports/` using the paired filename rule in `AGENTS.md`. Use the frozen texts for export and retries. Do not rerun the audit or consult reviewers for PDF generation. Verify each path, filename, nonempty content, readability, completeness, layout and pagination as supported. Fit wide tables using column widths, wrapping, or continuation pages with repeated headers.
+
+Standard PDF layout, identical for both documents and for every run:
+
+- Page: A4 landscape, never portrait; margins about 15 mm; no cover page.
+- Text: one sans-serif font (Segoe UI or Arial), body about 9.5 pt; use an installed Chinese font such as Microsoft YaHei for any Chinese characters, so no character is lost.
+- Headings: document title about 19 pt in dark navy (#0f2a3d); numbered section headings about 13 pt in dark teal (#0f5c57) with a thin teal rule underneath.
+- Tables: full page width; header row with a dark teal (#0f5c57) background and white bold text; thin grey cell borders; light alternate row shading; text wraps inside cells; the header row repeats on each continuation page.
+- Running header: `JL INSURANCE LIMITED` at top left and the document type (`AUDIT REPORT` or `CROSS-AUDIT REVIEW RECORD`) at top right.
+- Footer: the audit reference at bottom left and `Page x of y` at bottom right.
+- No other colours, images, logos or decoration.
+
+Use the same export method for both documents of a pair. If the available tool cannot produce part of this layout, keep A4 landscape, apply the closest supported style and disclose the difference in the delivery message. Before delivery, confirm that every page of each PDF is landscape.
 
 Report each file's actual export and verification outcome independently of the audit's completion status. Provide paths for verified PDFs. If an export or verification fails, provide both frozen texts in the current conversation and preserve any verified PDF. Retry only the affected export from the frozen text when feasible.
 
