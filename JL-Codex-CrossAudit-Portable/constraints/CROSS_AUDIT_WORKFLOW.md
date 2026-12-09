@@ -1,6 +1,6 @@
 # JL Insurance Cross-Audit Workflow
 
-Version: 1.2.0
+Version: V2.4
 
 This file defines execution order, stage outputs, bridge transport and completion gates. Apply `AGENTS.md` for runtime and security boundaries, `constraints/AI_AUDIT_PROMPT.md` for professional criteria and adaptive methods, and `constraints/AUDIT_REPORT_TEMPLATE.md` and `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md` for the two deliverables. All paths are project-root relative. Do not create a separate UI, database, agent framework or persistent case directory.
 
@@ -51,6 +51,7 @@ Both Qwen and DeepSeek reviews are mandatory when authorized and available. Auto
 - Supply UTF-8 JSON via stdin for small packets. For larger packets or uncertain shell encoding, use the existing `--input` option with an authorized temporary UTF-8 JSON file outside the repository. Do not rely on passing large source text as command-line arguments. Preserve non-ASCII characters.
 - For large responses, capture bridge stdout into an authorized temporary file using an encoding-safe local mechanism; inspect the complete JSON in bounded reads if the terminal display is truncated. Do not mistake a terminal preview for the complete output. Use a tool execution allowance sufficient for the configured bridge timeouts where available. Remove temporary files created for the run after reconciliation and reporting; do not retain them in the repository.
 - Respect bridge capacity and response validation. Record actual provider/model, status, finding count, validation warnings, errors and token usage where returned. A literal quote check is not semantic evidence validation. Do not fabricate results, claim successful review from a truncated response, or repeatedly re-consult to force agreement. A scoped retry after an explicitly resolved operational blocker is permissible; disclose attempts and outcomes.
+- The bridge itself retries a provider once, after a short wait, when the first attempt fails quickly with a rate-limit, server or connection error. It does not retry timeouts. Record the `attempts` it reports for each provider in the Cross-Audit Review Record. Validation warnings now also flag invalid `classification` or `risk_level` values and findings without evidence; adjudicate them like other warnings.
 
 **Stage output:** both independent structured responses, or explicit failure/coverage records. If either reviewer is unavailable or its response unusable, label `INCOMPLETE CROSS-AUDIT` and continue a limited-scope assessment where feasible.
 
@@ -77,6 +78,8 @@ Complete one targeted critical challenge using `constraints/AI_AUDIT_PROMPT.md` 
 - Use the same audit reference, revision, assessment type and cross-audit status in both documents. Use the same source, test and finding IDs for shared items. Give material candidates their own IDs in the review record and link them to final findings where applicable. Preserve the first completed live pair and label subsequent revisions according to `AGENTS.md`.
 
 For each document, follow its template's section order and retain the exact column names and order for standard tables. Add rows as needed. Use “Not available” or “Not applicable” with reasons where appropriate. Put case-specific calculations in supporting tables within the Audit Report when needed.
+
+Before export, check each document's headings and standard table headers against its template with the local script: save the document as a temporary UTF-8 Markdown file outside the repository and run `.\runtime\python.exe tools\check_report_format.py <template> <document>`. Correct any reported difference and delete the temporary file. If the command is blocked or fails, compare manually, disclose this in the delivery message and continue.
 
 ## 6. PDF delivery
 

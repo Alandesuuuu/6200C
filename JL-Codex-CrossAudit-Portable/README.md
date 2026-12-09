@@ -1,6 +1,19 @@
 # JL Insurance Cross-Audit Harness
 
-**版本：v1.2.1｜ISOM6200C 小组作业｜Windows Portable**
+**版本：V2.4｜ISOM6200C 小组作业｜Windows Portable**
+
+## 0. 版本说明
+
+从 V2.4 起，整个项目只用一个版本号。所有带版本号的文件都写 V2.4：`AGENTS.md`、`constraints/AI_AUDIT_PROMPT.md`、`constraints/CROSS_AUDIT_WORKFLOW.md`、`tools/consult_models.py`、`tools/check_report_format.py`。报告里记录的提示词版本也是 V2.4。修改任何文件都要升级项目版本，并在下表登记。
+
+| 项目版本 | 日期 | 主要变化 | 当时的旧版本号 |
+|---|---|---|---|
+| V2.0 | 2026-11-29 | 规则文件移入 `constraints/`，用 `AUDIT_RUN.txt` 启动 | 提示词 1.2.1 |
+| V2.1 | 2026-11-30 | 文件整理，详见 GitHub release | 提示词 1.2.1 |
+| V2.2 | 2026-12-03 | 固定报告标题和表格列；改进 Qwen、DeepSeek 的复核指令 | 提示词 1.2.1 |
+| V2.2.1 | 2026-12-03 | 加入 10 个课程审计概念 C1–C10 | 提示词 1.3.0 |
+| V2.3 | 2026-12-06 | 证据质量、控制识别、跟进与关闭、人工复核要求 | 提示词 1.3.1，流程 1.2.0，桥接 1.2.1 |
+| V2.4 | 2026-12-09 | 报告拆成审计报告和交叉审计复核记录两份；统一版本号；桥接增加取值校验和一次重试；API key 路径可用环境变量设置；新增报告格式检查脚本 | — |
 
 ## 1. 项目用途
 
@@ -15,6 +28,7 @@ JL-Codex-CrossAudit-Portable/
 ├── .agents/skills/jl-cross-audit/SKILL.md
 ├── runtime/
 ├── tools/consult_models.py
+├── tools/check_report_format.py
 ├── constraints/
 │   ├── AI_AUDIT_PROMPT.md
 │   ├── CROSS_AUDIT_WORKFLOW.md
@@ -40,14 +54,15 @@ Keep the supplied `AUDIT_RUN.txt` where you can attach it in Codex. It may be st
 | `constraints/AUDIT_REPORT_TEMPLATE.md` | 审计结论、原始证据、验证结果及人工跟进事项 |
 | `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md` | 独立复核、材料覆盖、证据裁定及执行验证 |
 | `background/` | 老师提供的固定背景 PDF；不存放练习案例 |
-| `tools/consult_models.py` | 双模型并行通信、容量控制、引用校验、本地调试日志 |
+| `tools/consult_models.py` | 双模型并行通信、容量控制、引用与取值校验、一次重试、本地调试日志 |
+| `tools/check_report_format.py` | 对照模板检查报告的章节标题和表格列 |
 | `run_bridge.cmd`、`runtime/` | 便携式 Windows Python 启动入口及运行环境 |
 | `AUDIT_RUN.txt` | Uploadable audit launcher and run profile |
 | `audit_logs/`、`reports/` | 本地调试与报告产物；不是案例知识库 |
 
 ## 3. Start an audit
 
-1. Extract the complete project to a writable folder on Windows x64. Use the bundled Python runtime.
+1. Extract the complete project to a writable folder on Windows x64. Use the bundled Python runtime. Put each API key, on one line, in `D:\API\Qwen_api.txt` and `D:\API\deepseek_api.txt`. On a computer without a D: drive, save the key files elsewhere and set the environment variables `JL_QWEN_API_KEY_FILE` and `JL_DEEPSEEK_API_KEY_FILE` to their full paths. Run `.\run_bridge.cmd --check-config` to confirm both keys are found.
 2. In the Codex app, select Local mode and open the folder that directly contains `AGENTS.md` and `run_bridge.cmd`. Use Ask for approval for any actions that require sandbox approval.
 3. In a new chat, attach `AUDIT_RUN.txt` directly, leave the message body empty, and send. If you share the case evidence or a ZIP of the case evidence in the same message, Codex starts the audit once it loads the launcher. Otherwise, Codex confirms it loaded the launcher and waits for the case files in the same chat. If Codex cannot read the launcher, attach a readable copy.
 4. The audit defaults to practice. For an official live assessment, first send the launcher by itself, then identify the run as an official live assessment when you provide the case evidence.
@@ -121,7 +136,9 @@ Authorize replacement of the previous generated logs before the bridge runs, inc
 
 风险严重度与上线决策分开评价：低或中风险缺陷也可能阻止上线；不应仅因暂缓上线或证据不足而评为高或极高风险。引用校验排除空白、大小写和直弯引号差异，保留来源错误及无法匹配的引用警告；匹配不代表语义支持。Bridge 的 `status=ok` 仅表示双方返回可供裁定的结果，不代表所有发现正确。
 
-日常专业提示词优化集中在 `constraints/AI_AUDIT_PROMPT.md`，保持其版本号及既有报告接口。外部审查员使用 Bridge 内各自独立指令，不接收 Codex 专业提示词或初审结论。
+日常专业提示词优化集中在 `constraints/AI_AUDIT_PROMPT.md`，保持既有报告接口；修改后按第 0 节升级项目版本并登记。
+
+检查报告格式：把对话里的报告存成 UTF-8 Markdown 文件，在项目根目录运行 `.\runtime\python.exe tools\check_report_format.py constraints\AUDIT_REPORT_TEMPLATE.md <报告文件>`；复核记录则换成 `constraints\CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md`。只检查章节标题和表格列，不检查内容对错。外部审查员使用 Bridge 内各自独立指令，不接收 Codex 专业提示词或初审结论。
 
 保存基线版本、相同测试输入及获准的审计报告与交叉审计复核记录，在新对话中复测并进行回归检查；人工评价风险遗漏、误报、引用准确性、风险评级、跨文档验证及整改建议。人工在下一次运行覆盖前检查当前日志中的证据传输和外部模型实际贡献，不把模型共识视为真值。避免针对老师的某个样本过度优化。通过 GitHub Commit History 记录版本，不需要额外管理平台。
 
@@ -132,6 +149,8 @@ Authorize replacement of the previous generated logs before the bridge runs, inc
 | 找不到 Skill 或约束文件 | 检查项目根目录、隐藏 `.agents/` 和 `constraints/` 路径 |
 | 无法启动 Python | 检查 `runtime/python.exe` 及完整运行时目录 |
 | 附件无法读取 | 提供可读文件；报告明确未读取范围 |
+| 找不到 API key | 运行 `.\run_bridge.cmd --check-config`；确认 `D:\API\` 下的文件，或设置 `JL_QWEN_API_KEY_FILE`、`JL_DEEPSEEK_API_KEY_FILE` |
+| 外部调用临时失败（429、5xx、连接中断） | Bridge 会在 5 秒后自动重试一次，并在结果的 `attempts` 里记录；超时不重试 |
 | 外部审查未完成 | 检查实际状态；人工可检查获授权的当前日志，保留有限范围报告，不伪造结果 |
 | 输出过长或终端截断 | 按 Workflow 使用临时 UTF-8 JSON 文件并分段读取完整结果 |
 | 日志未生成或写入失败 | 检查授权、目录写权限、实际 trace 状态；不得声称日志已保存 |

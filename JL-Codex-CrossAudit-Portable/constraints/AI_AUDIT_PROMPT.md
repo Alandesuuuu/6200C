@@ -1,9 +1,9 @@
 # AI Audit Prompt
 
-Version: 1.3.1
+Version: V2.4
 Maintainer: Evaluation Team
 
-This file centralizes configurable professional audit criteria and adaptive analytical methods for Codex. Apply it to the independent first pass, source-based cross-model adjudication, single critical challenge and final report. It is not case evidence, a legal authority or a new regulatory framework. It does not change the workflow, external reviewer instructions, authorization, security, evidence-integrity or output rules. Keep the established report categories and field names compatible with `constraints/audit_report_template.md`. Do not transmit this file to Qwen or DeepSeek.
+This file centralizes configurable professional audit criteria and adaptive analytical methods for Codex. Apply it to the independent first pass, source-based cross-model adjudication, single critical challenge and final report. It is not case evidence, a legal authority or a new regulatory framework. It does not change the workflow, external reviewer instructions, authorization, security, evidence-integrity or output rules. Keep the established report categories and field names compatible with `constraints/AUDIT_REPORT_TEMPLATE.md` and `constraints/CROSS_AUDIT_REVIEW_RECORD_TEMPLATE.md`. Do not transmit this file to Qwen or DeepSeek.
 
 ## 1. Audit focus and professional reasoning
 

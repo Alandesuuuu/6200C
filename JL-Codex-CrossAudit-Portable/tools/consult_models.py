@@ -2,7 +2,7 @@
 """Minimal, stdlib-only Qwen + DeepSeek independent audit bridge.
 
 Receives the CURRENT multi-document case as JSON on stdin or --input; records only the latest local communication trace by default; never reads traces.
-Version 1.2.1; standard library only.
+Version V2.4; standard library only.
 Response is advisory and must be adjudicated by Codex against primary documents.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from datetime import datetime, timezone
 import hashlib
+import os
 import time
 import re
 from pathlib import Path
@@ -20,7 +21,16 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+HARNESS_VERSION = "V2.4"
 REQUIRED_FIELDS = {"title", "classification", "risk_level", "why_it_matters", "evidence", "missing_evidence", "recommendation"}
+ALLOWED_CLASSIFICATIONS = {"observed_deficiency", "potential_risk", "evidence_gap", "positive_control"}
+ALLOWED_RISK_LEVELS = {"critical", "high", "medium", "low", "not_rated"}
+
+# One retry for quick transient failures (rate limit, server error, dropped
+# connection). Timeouts are not retried, to keep the live run short.
+RETRY_HTTP_CODES = {429, 500, 502, 503, 504}
+RETRY_WAIT_SECONDS = 5
+RETRY_ONLY_IF_FAILED_WITHIN_SECONDS = 60
 MAX_DEFAULT = 500_000
 DEEPSEEK_MAX_OUTPUT_TOKENS = 65_536
 QWEN_TIMEOUT_SECONDS = 300
@@ -109,15 +119,19 @@ def _record_source_packet(folder: Path, packet: dict) -> None:
         "note": "Latest-run debugging only. Harness must not read these files. Do not share or archive.",
     })
 
-# Local, non-secret provider configuration. No Windows environment variables
-# are required. Qwen uses the user's existing one-line API-key text file.
-QWEN_API_KEY_FILE = Path(r"D:\API\Qwen_api.txt")
+# Local, non-secret provider configuration. Each API key is a one-line text
+# file. Default location: D:\API\. On a computer without that folder, set the
+# environment variable JL_QWEN_API_KEY_FILE or JL_DEEPSEEK_API_KEY_FILE to the
+# full path of the key file instead.
+QWEN_KEY_ENV = "JL_QWEN_API_KEY_FILE"
+QWEN_DEFAULT_KEY_FILE = r"D:\API\Qwen_api.txt"
+QWEN_API_KEY_FILE = Path(os.environ.get(QWEN_KEY_ENV) or QWEN_DEFAULT_KEY_FILE)
 QWEN_BASE_URL = "https://maas.qianwenaiapi.com/compatible-mode/v1"
 QWEN_MODEL = "qwen3.8-max"
 
-# DeepSeek is intentionally left unconfigured until its local key-file path
-# is supplied. Set this to a Path when the DeepSeek key is ready.
-DEEPSEEK_API_KEY_FILE: Path | None = Path(r"D:\API\deepseek_api.txt")
+DEEPSEEK_KEY_ENV = "JL_DEEPSEEK_API_KEY_FILE"
+DEEPSEEK_DEFAULT_KEY_FILE = r"D:\API\deepseek_api.txt"
+DEEPSEEK_API_KEY_FILE: Path | None = Path(os.environ.get(DEEPSEEK_KEY_ENV) or DEEPSEEK_DEFAULT_KEY_FILE)
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-flash"  # Official ID: DeepSeek-V4.1-Flash-1017
 
@@ -184,10 +198,16 @@ def check_review(review: Any, sources: dict[str, str]) -> list[str]:
         missing = sorted(REQUIRED_FIELDS - finding.keys())
         if missing:
             warnings.append(f"finding {ix}: missing fields {missing}")
+        if "classification" in finding and finding["classification"] not in ALLOWED_CLASSIFICATIONS:
+            warnings.append(f"finding {ix}: invalid_classification: {str(finding['classification'])[:40]}")
+        if "risk_level" in finding and finding["risk_level"] not in ALLOWED_RISK_LEVELS:
+            warnings.append(f"finding {ix}: invalid_risk_level: {str(finding['risk_level'])[:40]}")
         evid = finding.get("evidence", [])
         if not isinstance(evid, list):
             warnings.append(f"finding {ix}: evidence is not an array")
             continue
+        if "evidence" in finding and not evid:
+            warnings.append(f"finding {ix}: empty_evidence: no source quotation supports this finding")
         for jx, item in enumerate(evid, 1):
             if not isinstance(item, dict):
                 warnings.append(f"finding {ix}, evidence {jx}: invalid evidence item")
@@ -260,6 +280,7 @@ def provider_config(name: str) -> dict:
             "base_url": QWEN_BASE_URL.rstrip("/"),
             "model": QWEN_MODEL,
             "key_source": "local_text_file",
+            "key_path_source": f"environment variable {QWEN_KEY_ENV}" if os.environ.get(QWEN_KEY_ENV) else "default D:\\API",
         }
     if name == "deepseek":
         api_key, key_error = read_api_key_file(DEEPSEEK_API_KEY_FILE)
@@ -270,8 +291,20 @@ def provider_config(name: str) -> dict:
             "base_url": DEEPSEEK_BASE_URL.rstrip("/"),
             "model": DEEPSEEK_MODEL,
             "key_source": "local_text_file",
+            "key_path_source": f"environment variable {DEEPSEEK_KEY_ENV}" if os.environ.get(DEEPSEEK_KEY_ENV) else "default D:\\API",
         }
     raise ValueError(f"unknown provider: {name}")
+
+
+def _is_transient(error: str | None) -> bool:
+    """Quick, recoverable failures only. Timeouts and invalid responses are not retried."""
+    if not error:
+        return False
+    if any(error.startswith(f"HTTP {code}") for code in RETRY_HTTP_CODES):
+        return True
+    if "imeout" in error:
+        return False
+    return error.startswith("network error:") or error.startswith("transport error:")
 
 
 def _invoke_provider(name: str, packet: dict, sources: dict[str, str], c: dict, result: dict, trace_dir: Path | None) -> dict:
@@ -382,7 +415,22 @@ def invoke_provider(name: str, packet: dict, sources: dict[str, str], trace_dir:
     result: dict = {"provider": name, "model": c["model"], "status": "error"}
     started = time.perf_counter()
     try:
-        _invoke_provider(name, packet, sources, c, result, trace_dir)
+        attempts = []
+        for attempt in (1, 2):
+            attempt_started = time.perf_counter()
+            current: dict = {"provider": name, "model": c["model"], "status": "error"}
+            _invoke_provider(name, packet, sources, c, current, trace_dir)
+            took = round(time.perf_counter() - attempt_started, 3)
+            attempts.append({"attempt": attempt, "status": current["status"],
+                             "error": current.get("error"), "elapsed_seconds": took})
+            result.clear()
+            result.update(current)
+            if (attempt == 1 and current["status"] == "error" and _is_transient(current.get("error"))
+                    and took < RETRY_ONLY_IF_FAILED_WITHIN_SECONDS):
+                time.sleep(RETRY_WAIT_SECONDS)
+                continue
+            break
+        result["attempts"] = attempts
     finally:
         result["elapsed_seconds"] = round(time.perf_counter() - started, 3)
         # Redact accidental literal credential echoes in parsed output as well.
@@ -418,6 +466,7 @@ def _run_with_trace(packet: dict, trace_dir: Path | None) -> dict:
         results = [f_qwen.result(), f_deepseek.result()]
     successful = sum(r["status"] in {"ok", "needs_review"} for r in results)
     output = {
+        "harness_version": HARNESS_VERSION,
         "audit_id": packet.get("audit_id", "unspecified"),
         "status": "ok" if successful == 2 else "partial" if successful == 1 else "failed",
         "results": results,
@@ -429,12 +478,12 @@ def _run_with_trace(packet: dict, trace_dir: Path | None) -> dict:
         output["trace"]["directory"] = str(trace_dir.resolve())
         try:
             _write_trace_json(trace_dir / "execution_summary.json", {
-                "recorded_utc": _utc_now(), "audit_id": packet["audit_id"],
+                "recorded_utc": _utc_now(), "harness_version": HARNESS_VERSION, "audit_id": packet["audit_id"],
                 "status": output["status"], "providers": [{
                     "provider": r["provider"], "model": r["model"], "status": r["status"],
                     "findings": len((r.get("review") or {}).get("findings", [])),
                     "error": r.get("error"), "validation_warnings": r.get("validation_warnings", []),
-                    "elapsed_seconds": r.get("elapsed_seconds"), "usage": r.get("usage"),
+                    "elapsed_seconds": r.get("elapsed_seconds"), "attempts": r.get("attempts"), "usage": r.get("usage"),
                     "trace_warning": r.get("trace_warning"),
                 } for r in results],
             })
@@ -456,9 +505,9 @@ def main() -> int:
     if args.check_config:
         for name in ("qwen", "deepseek"):
             c = provider_config(name)
-            print(json.dumps({"provider": name, "model": c["model"],
+            print(json.dumps({"harness_version": HARNESS_VERSION, "provider": name, "model": c["model"],
                               "key_configured": bool(c["api_key"]),
-                              "key_source": c["key_source"],
+                              "key_source": c["key_source"], "key_path_source": c["key_path_source"],
                               "url_configured": c["base_url"].startswith("https://") and "WORKSPACE_ID" not in c["base_url"]}, ensure_ascii=False))
         return 0
     try:
